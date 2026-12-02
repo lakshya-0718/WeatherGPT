@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102f35">
+  <meta name="description" content="WeatherGPT: clear forecasts, original warning display, and bilingual English/Hindi weather Q&A with a demo scenario and optional live forecasts.">
+  <title>WeatherGPT — Weather, with the whole story.</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b756b'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f6f6ef'/%3E%3Cpath d='M16 8a8 8 0 0 1 0 16z' fill='%231b756b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <aside class="rail">
+    <a class="brand" href="#" aria-label="WeatherGPT home">
+      <span class="brand-icon" aria-hidden="true">◒</span>
+      <span>Weather<span class="brand-light">GPT</span><small>FORECASTS WITH CONTEXT</small></span>
+    </a>
+
+    <nav aria-label="Main navigation">
+      <button class="nav-item active" data-view="weather" aria-current="page">
+        <span aria-hidden="true">◌</span>Weather desk
+      </button>
+      <button class="nav-item" data-view="climate">
+        <span aria-hidden="true">⌁</span>Climate library
+      </button>
+      <button class="nav-item" data-view="about">
+        <span aria-hidden="true">≋</span>How it works
+      </button>
+    </nav>
+
+    <div class="rail-note">
+      <span class="eyebrow">OUR PROMISE</span>
+      <p>The warning comes first.<br>The source stays visible.</p>
+      <span class="dot"></span>Student weather project
+    </div>
+
+    <a class="official-link" href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">Open official IMD ↗</a>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="breadcrumb">Weather desk <span>/</span> India</div>
+      <div class="header-actions">
+        <label class="sr-only" for="language">Answer and voice language</label>
+        <select id="language">
+          <option value="en">English</option>
+          <option value="hi">हिन्दी</option>
+        </select>
+        <span class="avatar" title="WeatherGPT">W</span>
+      </div>
+    </header>
+
+    <main id="main">
+      <section id="weather-view" class="view">
+        <div class="hero">
+          <div>
+            <span class="eyebrow teal">A LITTLE CLARITY, COME RAIN OR SHINE</span>
+            <h1>Weather, with<br>the whole story.</h1>
+            <p>Ask in your words. Know the source.<br>See the warning before the forecast.</p>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="sun"></div>
+            <div class="cloud"></div>
+            <div class="rain-line r1"></div>
+            <div class="rain-line r2"></div>
+            <div class="rain-line r3"></div>
+            <span class="art-caption">A clearer outlook.</span>
+          </div>
+        </div>
+
+        <div class="control-bar">
+          <div class="mode-switch" role="group" aria-label="Data mode">
+            <button id="demo-mode" class="selected" aria-pressed="true">Training demo</button>
+            <button id="live-mode" aria-pressed="false">Live forecast</button>
+          </div>
+          <div class="location-control">
+            <span aria-hidden="true">⌖</span>
+            <label class="sr-only" for="location">Location</label>
+            <select id="location"></select>
+            <button id="find-location" class="text-button">Find a place ↗</button>
+          </div>
+        </div>
+
+        <div id="mode-notice" class="mode-notice" role="status"></div>
+
+        <div id="location-search" class="search-panel" hidden>
+          <form id="place-form">
+            <label for="place-query">Find an Indian town or village</label>
+            <div class="inline-form">
+              <input id="place-query" autocomplete="off" placeholder="e.g. Jaipur">
+              <button class="primary-button" type="submit">Search</button>
+              <button class="text-button" type="button" id="close-search">Close</button>
+            </div>
+            <p class="fine">Live search uses Open-Meteo / GeoNames. Choose the matching district or state; village coverage varies.</p>
+          </form>
+          <div id="place-results" aria-live="polite"></div>
+        </div>
+
+        <div id="warning-region"></div>
+
+        <div class="desk-grid">
+          <section class="chat-panel panel" aria-label="Weather conversation">
+            <div class="panel-heading">
+              <div>
+                <span class="eyebrow">YOUR WEATHER ASSISTANT</span>
+                <h2>What’s on your horizon?</h2>
+              </div>
+              <span class="chat-icon" aria-hidden="true">✳</span>
+            </div>
+
+            <div class="prompt-chips">
+              <button data-prompt="Will it rain in Jayal over the next two days?">Rain in the next two days ↗</button>
+              <button data-prompt="पुरी में कल बारिश होगी?" lang="hi">पुरी में कल बारिश होगी? ↗</button>
+              <button data-prompt="What is the wind in Puri today?">Wind today ↗</button>
+            </div>
+
+            <div id="messages" class="messages" role="log" aria-label="Conversation" aria-live="polite"></div>
+
+            <form id="chat-form">
+              <label class="sr-only" for="query">Ask about weather</label>
+              <textarea id="query" rows="2" placeholder="Will it rain in Jayal over the next two days?" maxlength="400"></textarea>
+              <div class="composer-footer">
+                <button id="voice" type="button" class="voice-button" aria-label="Dictate a question">
+                  ♩ <span>Use voice</span>
+                </button>
+                <span class="composer-hint">English or हिन्दी · Review voice text before sending</span>
+                <button id="send" type="submit" class="send-button" aria-label="Send question">↗</button>
+              </div>
+            </form>
+
+            <div class="chat-footnote">
+              <span>Rule-based parser · No AI model connected</span>
+              <div>
+                <button id="export-chat" class="text-button">Export</button>
+                <button id="clear-chat" class="text-button">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <aside class="forecast-column">
+            <section class="outlook panel">
+              <div class="card-top">
+                <span class="eyebrow" id="outlook-kicker">TRAINING OUTLOOK</span>
+                <span class="small-sun" aria-hidden="true">☀</span>
+              </div>
+              <h2 id="forecast-place">Jayal</h2>
+              <p id="forecast-place-detail" class="muted"></p>
+              <div id="forecast-content"></div>
+              <button class="refresh-button" id="refresh">↻ Refresh data</button>
+            </section>
+
+            <section class="trust-card">
+              <span class="eyebrow">BEHIND THE NUMBERS</span>
+              <h3>Probability is not a promise.</h3>
+              <p>A rain percentage describes a forecast probability. It is not the AI’s confidence, and two daily values do not give a two-day probability.</p>
+              <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Understand the data ↗</a>
+            </section>
+          </aside>
+        </div>
+
+        <section class="scenario-panel panel">
+          <div>
+            <span class="eyebrow">ALERT DEMO</span>
+            <h2>Put the warning first.</h2>
+            <p>Trigger a sample district alert to see how the answer changes. The original warning is preserved exactly.</p>
+          </div>
+          <div class="scenario-controls">
+            <label for="scenario">Demo scenario</label>
+            <select id="scenario">
+              <option value="clear">Routine forecast</option>
+              <option value="cyclone">Cyclone alert · Puri</option>
+              <option value="expired">Expired alert · Puri</option>
+              <option value="cancelled">Cancelled alert · Puri</option>
+            </select>
+            <button id="notify" class="secondary-button">Show sample notification</button>
+            <span class="fine">Browser permission required. This page must be open. No background delivery.</span>
+          </div>
+        </section>
+      </section>
+
+      <section id="climate-view" class="view" hidden>
+        <span class="eyebrow teal">UNDERSTAND THE BIGGER PICTURE</span>
+        <h1>Weather today.<br>Climate over time.</h1>
+        <p class="section-intro">A small, source-linked learning library. These are definitions, not local climate predictions.</p>
+
+        <div class="climate-grid">
+          <article class="panel learning-card">
+            <span class="learning-number">01</span>
+            <h2>Weather ≠ climate</h2>
+            <p>Weather describes atmospheric conditions at a particular place and time. Climate describes their patterns and variability over longer periods.</p>
+            <a href="https://wmo.int/topics/climate" target="_blank" rel="noopener noreferrer">World Meteorological Organization ↗</a>
+            <p lang="hi">मौसम किसी समय और स्थान की स्थिति है। जलवायु लंबे समय के मौसम का स्वरूप और बदलाव है।</p>
+          </article>
+
+          <article class="panel learning-card">
+            <span class="learning-number">02</span>
+            <h2>A baseline, not a prediction</h2>
+            <p>Climate normals are averages over a 30-year period. A normal helps compare conditions; it does not predict the weather on a specific day.</p>
+            <a href="https://wmo.int/wmo-climatological-normals" target="_blank" rel="noopener noreferrer">WMO climate information ↗</a>
+            <p lang="hi">जलवायु सामान्य मान 30 वर्ष की अवधि के औसत होते हैं। वे किसी एक दिन का पूर्वानुमान नहीं हैं।</p>
+          </article>
+
+          <article class="panel learning-card">
+            <span class="learning-number">03</span>
+            <h2>One event is not a trend</h2>
+            <p>A single wet day or hot week cannot establish a local long-term trend. That requires quality-controlled observations and a defined analysis period.</p>
+            <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">Explore official IMD information ↗</a>
+            <p lang="hi">एक दिन की बारिश या एक गर्म सप्ताह से लंबे समय का रुझान तय नहीं किया जा सकता।</p>
+          </article>
+        </div>
+
+        <div class="info-box">Local climate statistics, attribution, seasonal predictions, and crop recommendations are outside this app’s scope.</div>
+      </section>
+
+      <section id="about-view" class="view" hidden>
+        <span class="eyebrow teal">HOW IT WORKS</span>
+        <h1>Every answer has<br>a paper trail.</h1>
+        <p class="section-intro">WeatherGPT is a student project built for clear weather communication, faithful warning display, and honest forecast limits.</p>
+
+        <div class="method-grid">
+          <article class="panel method-card">
+            <span>01 / UNDERSTAND</span>
+            <h2>Resolve the question</h2>
+            <p>A rule-based parser extracts a supported place, time window, and variable. Ambiguities and unsupported questions ask for clarification instead of guessing.</p>
+          </article>
+
+          <article class="panel method-card">
+            <span>02 / RETRIEVE</span>
+            <h2>Keep the source attached</h2>
+            <p>Training mode uses fixed demo data. Live mode fetches Open-Meteo model forecasts. Fetch time is shown separately; the forecast issue time is not supplied by this API.</p>
+          </article>
+
+          <article class="panel method-card">
+            <span>03 / PRIORITISE</span>
+            <h2>Protect the original warning</h2>
+            <p>Scenario warnings are filtered by district, expiry, and cancellation status. Exact source text appears before the routine answer, outside the answer composer.</p>
+          </article>
+
+          <article class="panel method-card">
+            <span>04 / COMMUNICATE</span>
+            <h2>Say what is unknown</h2>
+            <p>No live official warning feed is connected. The app never treats missing warnings as an all-clear, invents a confidence score, or gives hazardous travel advice.</p>
+          </article>
+        </div>
+
+        <div class="info-box">
+          <strong>Planned next steps:</strong> Official IMD / NDMA Sachet warning feeds, calibrated ensemble uncertainty, verified translations, and server-side push alerts. These are future work and not part of this demo.
+        </div>
+
+        <div class="source-links">
+          <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer">IMD ↗</a>
+          <a href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener noreferrer">NDMA Sachet ↗</a>
+          <a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo documentation ↗</a>
+          <a href="https://open-meteo.com/en/docs/geocoding-api" target="_blank" rel="noopener noreferrer">Geocoding documentation ↗</a>
+        </div>
+      </section>
+
+      <footer class="page-footer">
+        <span>WeatherGPT · HS202 Group 22 · IIT Ropar</span>
+        <span>Educational project · Not an official warning service</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <dialog id="voice-dialog">
+    <h2>Dictate a question</h2>
+    <p>Your browser’s speech service may process audio remotely. WeatherGPT does not record or store audio. You can review and edit the transcript before sending.</p>
+    <p class="fine">Speech support depends on your browser, language, and internet connection.</p>
+    <div class="dialog-actions">
+      <button id="cancel-voice" class="secondary-button">Cancel</button>
+      <button id="start-voice" class="primary-button">Start microphone</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="app.mjs"></script>
+</body>
+</html>
