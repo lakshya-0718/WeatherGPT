@@ -1,0 +1,12 @@
+{
+  "name": "weathergpt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8000 --directory dist",
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check dist/app.mjs && node --check dist/core.mjs"
+  },
+  "description": "A bilingual English and Hindi weather forecast web application."
+}
